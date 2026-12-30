@@ -26,3 +26,15 @@ with tempfile.TemporaryDirectory() as d:
     assert send(' ').status_code==422
     engine.dispose()
     print('Chat session creation, isolation, history, context and failed requests passed')
+
+from app.services.openai_service import offline_reply
+import base64, io
+from PIL import Image
+buf=io.BytesIO()
+Image.new("RGB",(80,32),(30,60,90)).save(buf,"PNG")
+uri="data:image/png;base64,"+base64.b64encode(buf.getvalue()).decode("ascii")
+reply=offline_reply("image",uri,[])
+assert "80 × 32" in reply and "#1e3c5a" in reply
+assert "decode" in offline_reply("image","data:image/png;base64,QQ==",[])
+assert "hello" in offline_reply("previous",None,[("user","hello",None)])
+print("Local image statistics and recall passed")
