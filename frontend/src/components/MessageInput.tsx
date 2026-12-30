@@ -7,11 +7,16 @@ const MessageInput: React.FC = () => {
   const [input, setInput] = useState('');
   const [image, setImage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { sessionId, addMessage, setLoading, setError } = useChatStore();
+  const { sessionId, loading, addMessage, setLoading, setError } = useChatStore();
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 2_000_000 || !['image/jpeg','image/png','image/webp'].includes(file.type)) {
+        setImage(null);
+        setError('Select a JPEG, PNG or WebP under 2 MB.');
+        return;
+      }
       const reader = new FileReader();
       reader.onloadend = () => {
         setImage(reader.result as string);
@@ -21,7 +26,7 @@ const MessageInput: React.FC = () => {
   };
 
   const handleSend = async () => {
-    if (!input.trim()) return;
+    if (loading || !sessionId || !input.trim()) return;
 
     const messageText = input;
     const messageImage = image;
@@ -29,22 +34,22 @@ const MessageInput: React.FC = () => {
     setLoading(true);
     setError(null);
 
-    addMessage({
-      role: 'user',
-      content: messageText,
-      imageUrl: messageImage || undefined,
-      timestamp: new Date()
-    });
-
-    setInput('');
-    setImage(null);
-
     try {
       const response = await sendMessage({
         message: messageText,
-        session_id: sessionId,
-        image_url: messageImage || undefined
+          session_id: sessionId,
+          image_url: messageImage || undefined
+        });
+
+      addMessage({
+        role: 'user',
+        content: messageText,
+        imageUrl: messageImage || undefined,
+        timestamp: new Date()
       });
+
+      setInput('');
+      setImage(null);
 
       addMessage({
         role: 'assistant',
@@ -53,7 +58,7 @@ const MessageInput: React.FC = () => {
       });
     } catch (err: any) {
       const errorMsg = err.response?.data?.detail || err.message || 'Failed to get response. Check if backend is running.';
-      setError(errorMsg);
+      setError(typeof errorMsg==='string'?errorMsg:'Check your message and image.');
     } finally {
       setLoading(false);
     }
@@ -93,10 +98,12 @@ const MessageInput: React.FC = () => {
           type="file"
           ref={fileRef}
           onChange={handleImageSelect}
-          accept="image/*"
+          disabled={loading} accept="image/png,image/jpeg,image/webp"
           hidden
         />
         <textarea
+          disabled={loading}
+          maxLength={8000}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyPress={handleKeyPress}
@@ -106,7 +113,7 @@ const MessageInput: React.FC = () => {
         />
         <button
           onClick={handleSend}
-          disabled={!input.trim()}
+          disabled={loading || !sessionId || !input.trim()}
           className="send-button"
           type="button"
           title="Send message"
