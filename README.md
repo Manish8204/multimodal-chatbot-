@@ -1,34 +1,21 @@
-# Multimodal Chatbot
+# Multimodal chatbot
 
-AI chatbot with text and image support using GPT-4 Vision.
+Local React, FastAPI and SQLite example. Conversations use server-generated IDs stored by this browser. The last 40 messages reload on refresh. Up to ten preceding messages including their images are included in a model request. Use only test data. The local development server does not include user authentication. Do not expose it publicly.
 
-## Tech Stack
-- FastAPI + Python 3.9+
-- React 18 + TypeScript
-- OpenAI GPT-4 Vision
-- SQLite Database
+From `backend` in a Python 3.12 virtual environment
 
-## Setup
-
-### Backend
-```
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-# Add OPENAI_API_KEY
+```sh
+python -m pip install -r requirements.txt
+python smoke.py
 python run.py
 ```
 
-### Frontend
-```
-cd frontend
-npm install
+From `frontend` with Node 22 or 24
+
+```sh
+npm ci
+npm run build
 npm start
 ```
 
-## URLs
-- Frontend: http://localhost:3000
-- API: http://localhost:8000
-- Docs: http://localhost:8000/docs
+Open http://localhost:3000. The backend listens on port 8000. For an alternate API URL set VITE_API_URL in a frontend .env file. Only the backend may receive OPENAI_API_KEY and OPENAI_MODEL. Without credentials the app acknowledges messages in an explicitly labelled offline mode. With credentials, messages and uploaded images are sent to the configured OpenAI model and may incur API charges. The model must support images. New chat changes the session. Existing data stays in the local chat.db until you remove it.
