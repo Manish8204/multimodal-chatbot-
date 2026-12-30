@@ -5,7 +5,7 @@ import MessageInput from './components/MessageInput';
 import './App.css';
 
 const App: React.FC = () => {
-  const initSession = useChatStore((state) => state.initSession);
+  const {initSession,clearChat,loading} = useChatStore();
 
   React.useEffect(() => {
     initSession();
@@ -15,7 +15,7 @@ const App: React.FC = () => {
     <div className="app">
       <header className="header">
         <h1>🤖 Multimodal Chatbot</h1>
-        <p>Chat with AI - Text & Image Support</p>
+        <button disabled={loading} onClick={clearChat}>New chat</button>
       </header>
       <ChatWindow />
       <MessageInput />
